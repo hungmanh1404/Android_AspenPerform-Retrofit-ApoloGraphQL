@@ -6,8 +6,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.aspenperform.CountriesQuery
 import com.example.aspenperform.databinding.ItemCountryBinding
 
-class CountryAdapter(private val countries: MutableList<CountriesQuery.Country>) :
-    RecyclerView.Adapter<CountryAdapter.CountryViewHolder>() {
+class CountryAdapter(
+    private val countries: MutableList<CountriesQuery.Country>,
+    private val onItemClicked: ((CountriesQuery.Country) -> Unit)? = null
+) : RecyclerView.Adapter<CountryAdapter.CountryViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CountryViewHolder {
         val binding = ItemCountryBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -15,7 +17,7 @@ class CountryAdapter(private val countries: MutableList<CountriesQuery.Country>)
     }
 
     override fun onBindViewHolder(holder: CountryViewHolder, position: Int) {
-        holder.bind(countries[position])
+        holder.bind(countries[position], onItemClicked)
     }
 
     override fun getItemCount(): Int = countries.size
@@ -27,7 +29,7 @@ class CountryAdapter(private val countries: MutableList<CountriesQuery.Country>)
     }
 
     class CountryViewHolder(private val binding: ItemCountryBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(country: CountriesQuery.Country) {
+        fun bind(country: CountriesQuery.Country, onClick: ((CountriesQuery.Country) -> Unit)?) {
             binding.apply {
                 countryName.text = country.name
                 countryEmoji.text = country.emoji
@@ -36,6 +38,7 @@ class CountryAdapter(private val countries: MutableList<CountriesQuery.Country>)
                 languagesCode.text = country.languages.joinToString { it.code ?: "N/A" }
                 languagesName.text = country.languages.joinToString { it.name ?: "N/A" }
                 currency.text = country.currency ?: "N/A"
+                root.setOnClickListener { onClick?.invoke(country) }
             }
         }
     }
